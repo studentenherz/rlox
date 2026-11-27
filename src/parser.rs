@@ -38,11 +38,10 @@ impl<'a> Parser<'a> {
                     while parser.peek().is_some() {
                         parser.synchronize();
                         parser.consume_whitespace();
-                        if parser.peek().is_some() {
-                            if let Err(err) = parser._parse() {
+                        if parser.peek().is_some()
+                            && let Err(err) = parser._parse() {
                                 parser.errors.push(err);
                             }
-                        }
                     }
                 }
             }
@@ -97,11 +96,10 @@ impl<'a> Parser<'a> {
         let mut prev = self.next();
 
         while let Some(t) = self.peek() {
-            if let Some(p) = &prev {
-                if p.kind == TokenKind::Semicolon {
+            if let Some(p) = &prev
+                && p.kind == TokenKind::Semicolon {
                     return;
                 }
-            }
 
             if matches!(
                 t.kind,
@@ -123,7 +121,7 @@ impl<'a> Parser<'a> {
 
     fn matches(&mut self, f: impl FnOnce(&Token) -> bool) -> bool {
         self.consume_whitespace();
-        self.peek().map_or(false, |t| f(t))
+        self.peek().is_some_and(f)
     }
 
     fn consume(
@@ -369,7 +367,7 @@ impl<'a> Parser<'a> {
 
         self.consume(
             |t| t.kind == TokenKind::Semicolon,
-            &format!("Expect ';' after return value."),
+            &"Expect ';' after return value.".to_string(),
         )?;
 
         Ok(Statement {
@@ -552,11 +550,10 @@ impl<'a> Parser<'a> {
         );
         let closed = semicolon.is_ok();
 
-        if !self.repl {
-            if let Err(err) = semicolon {
+        if !self.repl
+            && let Err(err) = semicolon {
                 return Err(err);
             }
-        }
 
         let span = if self.repl {
             expr.span.clone()
@@ -593,7 +590,7 @@ impl<'a> Parser<'a> {
     }
 
     fn expression(&mut self) -> ExpressionParseResult {
-        if self.peek().map_or(false, Self::is_binary_operator) {
+        if self.peek().is_some_and(Self::is_binary_operator) {
             let t = self.next().unwrap();
             let _ = if Self::is_factor_operator(&t) {
                 self.unary()

@@ -63,13 +63,13 @@ impl PartialEq for Value {
             (
                 Self::Callable(LoxCallable::Class(this)),
                 Self::Callable(LoxCallable::Class(other)),
-            ) => Rc::as_ptr(&this) == Rc::as_ptr(&other),
+            ) => Rc::as_ptr(this) == Rc::as_ptr(other),
             (
                 Self::Callable(LoxCallable::Function(this)),
                 Self::Callable(LoxCallable::Function(other)),
-            ) => Rc::as_ptr(&this) == Rc::as_ptr(&other),
+            ) => Rc::as_ptr(this) == Rc::as_ptr(other),
             (Self::Instance(this), Self::Instance(other)) => {
-                Rc::as_ptr(&this) == Rc::as_ptr(&other)
+                Rc::as_ptr(this) == Rc::as_ptr(other)
             }
             _ => false,
         }

@@ -35,7 +35,7 @@ impl Resolver {
         if self.errors.is_empty() {
             Ok(())
         } else {
-            let errors = std::mem::replace(&mut self.errors, vec![]);
+            let errors = std::mem::take(&mut self.errors);
             Err(errors)
         }
     }
@@ -118,7 +118,7 @@ impl Resolver {
             } => {
                 let prev_class_type = self.current_class.clone();
                 self.current_class = ClassType::Class;
-                self.declare(&name);
+                self.declare(name);
                 self.define(name.name.clone());
 
                 if let Some(Expr {
@@ -129,14 +129,12 @@ impl Resolver {
                     span,
                     ..
                 }) = superclass
-                {
-                    if name.name == *superclass_name {
+                    && name.name == *superclass_name {
                         self.errors.push(LoxError::new_with_span(
                             "A class can't inherit from itself.",
                             span.clone(),
                         ))
                     }
-                }
 
                 if let Some(superclass) = superclass {
                     self.current_class = ClassType::Subclass;
@@ -249,20 +247,18 @@ impl Resolver {
         }
     }
 
-    fn resolve_expression<'a>(&mut self, expr: &'a mut Expr) {
+    fn resolve_expression(&mut self, expr: &mut Expr) {
         match &mut expr.kind {
             ExprKind::Variable { name } => {
-                if let Some(scope) = self.scopes.last() {
-                    if let Some(defined) = scope.get(name) {
-                        if !*defined {
+                if let Some(scope) = self.scopes.last()
+                    && let Some(defined) = scope.get(name)
+                        && !*defined {
                             self.errors.push(LoxError::new_with_span(
                                 "Can't read local variable in its own initializer.",
                                 expr.span.clone(),
                             ));
                             return;
                         }
-                    }
-                }
 
                 expr.resolved_depth = self.calculate_depth(name);
             }

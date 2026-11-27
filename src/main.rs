@@ -39,7 +39,7 @@ struct Cli {
 
 fn run(source: &str, ctx: &mut InterpreterCtx, resolver: &mut Resolver, repl: bool) -> i32 {
     let mut has_errors = false;
-    let logger = LoxErrorLogger::new(&source);
+    let logger = LoxErrorLogger::new(source);
     match LoxParser::parse(source, repl) {
         Ok(mut statements) => match resolver.resolve(&mut statements) {
             Ok(_) => {
@@ -130,7 +130,7 @@ fn run_prompt() -> RustyLineResult<()> {
 fn main() {
     let cli = Cli::parse();
 
-    let _ = match cli.script {
+    match cli.script {
         Some(path) => {
             if let Err(err) = run_script(path) {
                 eprintln!("{}", err);

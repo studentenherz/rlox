@@ -120,11 +120,10 @@ impl<'a> Cursor<'a> {
     }
 
     fn second_matches(&mut self, expected: char) -> bool {
-        if let Some(second_char) = self.peek_second() {
-            if second_char == expected {
+        if let Some(second_char) = self.peek_second()
+            && second_char == expected {
                 return true;
             }
-        }
 
         false
     }
@@ -186,7 +185,7 @@ impl<'a> Cursor<'a> {
                 TokenKind::Unknown => match first_char {
                     '"' => self.string(),
                     '/' => self.comment_or_slash(),
-                    c if c.is_digit(10) => self.number(),
+                    c if c.is_ascii_digit() => self.number(),
                     c if Self::is_alpha(c) => self.identifier(),
                     c if c.is_ascii_whitespace() => {
                         self.eat_while(|c| c.is_ascii_whitespace());
@@ -222,7 +221,7 @@ impl<'a> Cursor<'a> {
     }
 
     fn is_alphanumeric(c: char) -> bool {
-        Self::is_alpha(c) || c.is_digit(10)
+        Self::is_alpha(c) || c.is_ascii_digit()
     }
 
     fn comment_or_slash(&mut self) -> TokenKind {
@@ -298,22 +297,20 @@ impl<'a> Cursor<'a> {
         let mut number = String::new();
 
         while let Some(c) = self.peek_first() {
-            if c.is_digit(10) {
+            if c.is_ascii_digit() {
                 number.push(c);
                 self.bump();
                 continue;
             }
 
-            if c == '.' && !has_dot {
-                if let Some(c2) = self.peek_second() {
-                    if c2.is_digit(10) {
+            if c == '.' && !has_dot
+                && let Some(c2) = self.peek_second()
+                    && c2.is_ascii_digit() {
                         has_dot = true;
                         number.push(c);
                         self.bump();
                         continue;
                     }
-                }
-            }
 
             break;
         }

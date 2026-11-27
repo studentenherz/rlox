@@ -114,13 +114,13 @@ impl Evaluate for Expr {
                     | BinaryOperator::Plus
                     | BinaryOperator::Slash
                     | BinaryOperator::Star => {
-                        try_arithmetic(left_value, right_value, &operator, &self.span)
+                        try_arithmetic(left_value, right_value, operator, &self.span)
                     }
                     BinaryOperator::Less
                     | BinaryOperator::LessEqual
                     | BinaryOperator::Greater
                     | BinaryOperator::GreaterEqual => {
-                        try_compare(left_value, right_value, &operator, &self.span)
+                        try_compare(left_value, right_value, operator, &self.span)
                     }
                     BinaryOperator::EqualEqual => Ok(Value::Boolean(left_value == right_value)),
                     BinaryOperator::BangEqual => Ok(Value::Boolean(!(left_value == right_value))),
