@@ -68,9 +68,7 @@ impl PartialEq for Value {
                 Self::Callable(LoxCallable::Function(this)),
                 Self::Callable(LoxCallable::Function(other)),
             ) => Rc::as_ptr(this) == Rc::as_ptr(other),
-            (Self::Instance(this), Self::Instance(other)) => {
-                Rc::as_ptr(this) == Rc::as_ptr(other)
-            }
+            (Self::Instance(this), Self::Instance(other)) => Rc::as_ptr(this) == Rc::as_ptr(other),
             _ => false,
         }
     }
@@ -196,9 +194,6 @@ impl Value {
 
 impl From<&Value> for bool {
     fn from(value: &Value) -> Self {
-        match value {
-            Value::Nil | Value::Boolean(false) => false,
-            _ => true,
-        }
+        !matches!(value, Value::Nil | Value::Boolean(false))
     }
 }

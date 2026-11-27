@@ -39,9 +39,10 @@ impl<'a> Parser<'a> {
                         parser.synchronize();
                         parser.consume_whitespace();
                         if parser.peek().is_some()
-                            && let Err(err) = parser._parse() {
-                                parser.errors.push(err);
-                            }
+                            && let Err(err) = parser._parse()
+                        {
+                            parser.errors.push(err);
+                        }
                     }
                 }
             }
@@ -97,9 +98,10 @@ impl<'a> Parser<'a> {
 
         while let Some(t) = self.peek() {
             if let Some(p) = &prev
-                && p.kind == TokenKind::Semicolon {
-                    return;
-                }
+                && p.kind == TokenKind::Semicolon
+            {
+                return;
+            }
 
             if matches!(
                 t.kind,
@@ -367,7 +369,7 @@ impl<'a> Parser<'a> {
 
         self.consume(
             |t| t.kind == TokenKind::Semicolon,
-            &"Expect ';' after return value.".to_string(),
+            "Expect ';' after return value.",
         )?;
 
         Ok(Statement {
@@ -551,9 +553,10 @@ impl<'a> Parser<'a> {
         let closed = semicolon.is_ok();
 
         if !self.repl
-            && let Err(err) = semicolon {
-                return Err(err);
-            }
+            && let Err(err) = semicolon
+        {
+            return Err(err);
+        }
 
         let span = if self.repl {
             expr.span.clone()

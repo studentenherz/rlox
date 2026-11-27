@@ -77,12 +77,10 @@ impl Resolver {
     }
 
     fn calculate_depth(&mut self, name: &str) -> Option<usize> {
-        let mut depth = 0;
-        for scope in self.scopes.iter().rev() {
+        for (depth, scope) in self.scopes.iter().rev().enumerate() {
             if scope.contains_key(name) {
                 return Some(depth);
             }
-            depth += 1;
         }
         None
     }
@@ -129,12 +127,13 @@ impl Resolver {
                     span,
                     ..
                 }) = superclass
-                    && name.name == *superclass_name {
-                        self.errors.push(LoxError::new_with_span(
-                            "A class can't inherit from itself.",
-                            span.clone(),
-                        ))
-                    }
+                    && name.name == *superclass_name
+                {
+                    self.errors.push(LoxError::new_with_span(
+                        "A class can't inherit from itself.",
+                        span.clone(),
+                    ))
+                }
 
                 if let Some(superclass) = superclass {
                     self.current_class = ClassType::Subclass;
@@ -252,13 +251,14 @@ impl Resolver {
             ExprKind::Variable { name } => {
                 if let Some(scope) = self.scopes.last()
                     && let Some(defined) = scope.get(name)
-                        && !*defined {
-                            self.errors.push(LoxError::new_with_span(
-                                "Can't read local variable in its own initializer.",
-                                expr.span.clone(),
-                            ));
-                            return;
-                        }
+                    && !*defined
+                {
+                    self.errors.push(LoxError::new_with_span(
+                        "Can't read local variable in its own initializer.",
+                        expr.span.clone(),
+                    ));
+                    return;
+                }
 
                 expr.resolved_depth = self.calculate_depth(name);
             }
